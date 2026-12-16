@@ -1,2 +1,15 @@
+# Plain secret files must never be committed. This repo is PUBLIC.
+# (shared/.env is the exception: it holds NON-secret config only and is
+#  committed on purpose.)
+*.env
+!shared/.env
+.env.*
+secrets/
+*.local
 
+# Traefik certificate store, in case it is ever created inside the repo
+acme.json
 
+# Editor / OS clutter
+.vscode/
+.DS_Store
