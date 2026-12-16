@@ -1,0 +1,223 @@
+# media: the *arr apps, indexers and download clients. They talk to each
+# other all the time, so they live in one stack.
+#
+# Container names are unchanged, and everything shares the `proxy` network,
+# so settings inside the apps that point at e.g. "http://sonarr:8989" keep
+# working. Settings that use the server's IP address and a published port
+# also keep working, because the ports are kept below.
+name: media
+
+# Common bits, copied into services with <<: *name
+x-media-env: &media-env
+  PUID: ${MEDIA_PUGID}
+  PGID: ${MEDIA_PUGID}
+  TZ: ${TIMEZONE}
+
+x-media-volumes:
+  - &downloads ${DOWNLOADS_DIR}:/downloads
+  - &shared ${APPDATA}/shared:/shared
+  - &library ${LIBRARY_DIR}:/library
+
+services:
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    restart: unless-stopped
+    group_add:
+      - ${DOCKER_GROUP_ID}
+    environment:
+      <<: *media-env
+      LOG_LEVEL: info
+    volumes:
+      - ${APPDATA}/flaresolverr:/config
+      - *downloads
+      - *shared
+    ports:
+      - 8191:8191
+    networks:
+      - proxy
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    restart: unless-stopped
+    group_add:
+      - ${DOCKER_GROUP_ID}
+    environment:
+      <<: *media-env
+    volumes:
+      - ${APPDATA}/prowlarr:/config
+      - *downloads
+      - *shared
+    ports:
+      - 9696:9696
+    networks:
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.prowlarr.rule: Host(`${HOST_PROWLARR}`)
+      traefik.http.routers.prowlarr.entrypoints: websecure
+      traefik.http.services.prowlarr.loadbalancer.server.port: "9696"
+
+  sabnzbd:
+    image: lscr.io/linuxserver/sabnzbd:latest
+    container_name: sabnzbd
+    restart: unless-stopped
+    group_add:
+      - ${DOCKER_GROUP_ID}
+      - ${MEDIA_PUGID}
+    environment:
+      # sabnzbd-specific user/group that secures its directory. DO NOT CHANGE.
+      PUID: ${NZB_PUGID}
+      PGID: ${NZB_PUGID}
+      TZ: ${TIMEZONE}
+    volumes:
+      - ${APPDATA}/sabnzbd:/config
+      - ${DOWNLOADS_DIR}/nzb/intermediate:/incomplete-downloads
+      - *downloads
+      - *shared
+    ports:
+      - 8635:8080
+    networks:
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.sabnzbd.rule: Host(`${HOST_SABNZBD}`)
+      traefik.http.routers.sabnzbd.entrypoints: websecure
+      traefik.http.services.sabnzbd.loadbalancer.server.port: "8080"
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    restart: unless-stopped
+    stop_grace_period: 10s
+    group_add:
+      - ${DOCKER_GROUP_ID}
+    environment:
+      <<: *media-env
+      WEBUI_PORT: 8625
+      TORRENTING_PORT: 6881
+    volumes:
+      - ${APPDATA}/qbittorrent:/config
+      - *downloads
+      - *shared
+    ports:
+      - 8625:8625
+      # Peer connections. This one stays even after the LAN ports are dropped.
+      - 6881:6881
+      - 6881:6881/udp
+    networks:
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.qbittorrent.rule: Host(`${HOST_QBITTORRENT}`)
+      traefik.http.routers.qbittorrent.entrypoints: websecure
+      traefik.http.services.qbittorrent.loadbalancer.server.port: "8625"
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    restart: unless-stopped
+    group_add:
+      - ${DOCKER_GROUP_ID}
+    environment:
+      <<: *media-env
+    volumes:
+      - ${APPDATA}/sonarr:/config
+      - *library
+      - *downloads
+      - *shared
+    ports:
+      - 8989:8989
+    networks:
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.sonarr.rule: Host(`${HOST_SONARR}`)
+      traefik.http.routers.sonarr.entrypoints: websecure
+      traefik.http.services.sonarr.loadbalancer.server.port: "8989"
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    restart: unless-stopped
+    group_add:
+      - ${DOCKER_GROUP_ID}
+    environment:
+      <<: *media-env
+    volumes:
+      - ${APPDATA}/radarr:/config
+      - *library
+      - *downloads
+      - *shared
+    ports:
+      - 7878:7878
+    networks:
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.radarr.rule: Host(`${HOST_RADARR}`)
+      traefik.http.routers.radarr.entrypoints: websecure
+      traefik.http.services.radarr.loadbalancer.server.port: "7878"
+
+  lidarr:
+    image: lscr.io/linuxserver/lidarr:latest
+    container_name: lidarr
+    restart: unless-stopped
+    group_add:
+      - ${DOCKER_GROUP_ID}
+    environment:
+      <<: *media-env
+    volumes:
+      - ${APPDATA}/lidarr:/config
+      - *library
+      - *downloads
+      - *shared
+    ports:
+      - 8686:8686
+    networks:
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.lidarr.rule: Host(`${HOST_LIDARR}`)
+      traefik.http.routers.lidarr.entrypoints: websecure
+      traefik.http.services.lidarr.loadbalancer.server.port: "8686"
+
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    container_name: seerr
+    init: true
+    restart: unless-stopped
+    group_add:
+      - ${DOCKER_GROUP_ID}
+    environment:
+      <<: *media-env
+      LOG_LEVEL: debug
+      PORT: 5055
+    volumes:
+      - ${APPDATA}/seerr/config:/app/config
+      - *downloads
+      - *shared
+    ports:
+      - 5055:5055
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
+      start_period: 20s
+      timeout: 3s
+      interval: 15s
+      retries: 3
+    security_opt:
+      - no-new-privileges
+    cap_drop:
+      - ALL
+    networks:
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.seerr.rule: Host(`${HOST_SEERR}`)
+      traefik.http.routers.seerr.entrypoints: websecure
+      traefik.http.services.seerr.loadbalancer.server.port: "5055"
+
+networks:
+  proxy:
+    external: true
