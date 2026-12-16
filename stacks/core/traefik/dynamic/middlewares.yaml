@@ -1,0 +1,42 @@
+# Shared middlewares. Use them from a container label like:
+#   traefik.http.routers.<name>.middlewares: lan-only@file
+# The "@file" suffix tells Traefik the middleware is defined in a file,
+# not in Docker labels.
+
+http:
+  middlewares:
+    # Only allow clients from private (LAN) address ranges.
+    lan-only:
+      ipAllowList:
+        sourceRange:
+          - "10.0.0.0/8"
+          - "172.16.0.0/12"
+          - "192.168.0.0/16"
+
+    # Phase 3: Authentik forward auth. Traefik asks Authentik's embedded outpost
+    # whether each request is allowed before passing it to the app.
+    # Not attached to any app yet. Defined now so it's ready.
+    authentik:
+      forwardAuth:
+        address: "http://authentik-server:9000/outpost.goauthentik.io/auth/traefik"
+        trustForwardHeader: true
+        authResponseHeaders:
+          - X-authentik-username
+          - X-authentik-groups
+          - X-authentik-entitlements
+          - X-authentik-email
+          - X-authentik-name
+          - X-authentik-uid
+          - X-authentik-jwt
+          - X-authentik-meta-jwks
+          - X-authentik-meta-outpost
+          - X-authentik-meta-provider
+          - X-authentik-meta-app
+          - X-authentik-meta-version
+
+    # Phase 3: basic security headers. Not attached anywhere yet; test per app first.
+    security-headers:
+      headers:
+        contentTypeNosniff: true
+        referrerPolicy: "strict-origin-when-cross-origin"
+        customFrameOptionsValue: "SAMEORIGIN"

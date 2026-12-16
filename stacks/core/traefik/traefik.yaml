@@ -1,0 +1,71 @@
+# Traefik STATIC configuration: read once at startup.
+# Things that can change while Traefik runs (routers, middlewares) live in
+# Docker labels on each container, or in ./dynamic/*.yaml.
+# Note: this file can't use ${VARIABLES}; Traefik reads it directly, not Compose.
+
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false
+
+log:
+  level: INFO
+accessLog: {}
+
+# Dashboard. Exposed via a router on the traefik container (see compose.yaml),
+# never through the insecure :8080 API port.
+api:
+  dashboard: true
+
+# Lets the container healthcheck ask "are you alive?" on the traefik entrypoint.
+ping: {}
+
+entryPoints:
+  web:
+    address: ":80"
+    http:
+      # Everything on plain HTTP gets redirected to HTTPS.
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+  websecure:
+    address: ":443"
+    http:
+      # Every router on this entrypoint gets TLS from the "cloudflare" resolver.
+      # One wildcard cert covers krispy.fi and *.krispy.fi. A host that the
+      # wildcard doesn't cover (e.g. a.b.krispy.fi) gets its own cert automatically.
+      tls:
+        certResolver: cloudflare
+        domains:
+          - main: "krispy.fi"
+            sans:
+              - "*.krispy.fi"
+
+providers:
+  # Containers are discovered through the read-only socket proxy, not the raw
+  # Docker socket.
+  docker:
+    endpoint: "tcp://socket-proxy:2375"
+    # Only containers with the label traefik.enable=true get routes.
+    exposedByDefault: false
+    # Reach containers over this network, even if they're on several.
+    network: proxy
+  # Routes that aren't Docker containers (Proxmox GUI) and shared middlewares.
+  file:
+    directory: /etc/traefik/dynamic
+    watch: true
+
+certificatesResolvers:
+  cloudflare:
+    acme:
+      # CHECK: Let's Encrypt sends expiry warnings here.
+      email: admin@krispy.fi
+      storage: /data/acme.json
+      # DNS-01: proves domain ownership by creating a TXT record through the
+      # Cloudflare API (token: CF_DNS_API_TOKEN env var). Works without any
+      # open ports, which is what makes the Phase 1 dry run possible.
+      dnsChallenge:
+        provider: cloudflare
+        resolvers:
+          - "1.1.1.1:53"
+          - "1.0.0.1:53"

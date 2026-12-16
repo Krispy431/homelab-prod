@@ -1,0 +1,90 @@
+# core: the front door. Traefik (reverse proxy + certificates) and the
+# socket proxy it uses to discover containers.
+# Deploy FIRST. Needs: scripts/create-networks.sh run once on the server.
+name: core
+
+services:
+  # Filtered, read-only gateway to the Docker API. Only this container
+  # touches /var/run/docker.sock. Traefik and Homepage talk to it instead,
+  # and it refuses anything that would change state (POST=0).
+  socket-proxy:
+    image: lscr.io/linuxserver/socket-proxy:latest
+    container_name: socket-proxy
+    restart: unless-stopped
+    environment:
+      TZ: ${TIMEZONE}
+      CONTAINERS: 1
+      NETWORKS: 1
+      EVENTS: 1
+      PING: 1
+      VERSION: 1
+      INFO: 1
+      POST: 0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    read_only: true
+    tmpfs:
+      - /run
+    networks:
+      - socket
+
+  traefik:
+    image: traefik:v3
+    container_name: traefik
+    restart: unless-stopped
+    depends_on:
+      - socket-proxy
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${TIMEZONE}
+      # Bitwarden secret. Cloudflare API token with Zone → DNS → Edit, krispy.fi only.
+      CF_DNS_API_TOKEN: ${CF_DNS_API_TOKEN:?CF_DNS_API_TOKEN missing (Bitwarden)}
+    ports:
+      - "${TRAEFIK_HTTP_PORT:-80}:80"
+      - "${TRAEFIK_HTTPS_PORT:-443}:443"
+    volumes:
+      # Config from this repo (read-only).
+      # IMPORTANT: relative paths are resolved where Dockhand runs compose.
+      # See README → "Dockhand: bind-mount paths" before the first deploy.
+      - ./traefik/traefik.yaml:/etc/traefik/traefik.yaml:ro
+      - ./traefik/dynamic:/etc/traefik/dynamic:ro
+      # State: acme.json (certificates + private keys). Back this up.
+      - ${APPDATA}/traefik:/data
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - proxy
+      - socket
+    labels:
+      traefik.enable: "true"
+      # Dashboard, LAN only. api@internal is Traefik's built-in dashboard service.
+      traefik.http.routers.dashboard.rule: Host(`${HOST_TRAEFIK}`)
+      traefik.http.routers.dashboard.entrypoints: websecure
+      traefik.http.routers.dashboard.service: api@internal
+      traefik.http.routers.dashboard.middlewares: lan-only@file
+
+  # Tiny test app that echoes back the request. Proves routing + certificates
+  # work in the Phase 1 dry run. Remove it once everything is migrated.
+  whoami:
+    image: traefik/whoami:latest
+    container_name: whoami
+    restart: unless-stopped
+    networks:
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.whoami.rule: Host(`${HOST_WHOAMI}`)
+      traefik.http.routers.whoami.entrypoints: websecure
+      traefik.http.routers.whoami.middlewares: lan-only@file
+      traefik.http.services.whoami.loadbalancer.server.port: "80"
+
+networks:
+  proxy:
+    external: true
+  socket:
+    external: true
