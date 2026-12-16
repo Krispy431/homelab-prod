@@ -1,0 +1,27 @@
+# cdn: static files (favicons etc.), previously served by nginx-ui from /var/www.
+# Plain nginx with its default config: serves whatever is in CDN_ROOT.
+# If the old nginx-ui site for cdn had custom headers (CORS, caching),
+# they'd need a small nginx config file here. Check that site's config.
+name: cdn
+
+services:
+  cdn:
+    image: nginx:alpine
+    container_name: cdn
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      # Read-only: the web server can serve the files but never change them.
+      - ${CDN_ROOT:?CDN_ROOT not set in shared/.env}:/usr/share/nginx/html:ro
+    networks:
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.cdn.rule: Host(`${HOST_CDN}`)
+      traefik.http.routers.cdn.entrypoints: websecure
+      traefik.http.services.cdn.loadbalancer.server.port: "80"
+
+networks:
+  proxy:
+    external: true
