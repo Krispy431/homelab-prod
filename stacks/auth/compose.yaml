@@ -1,0 +1,92 @@
+# auth: Authentik (SSO). Server = web UI + API + embedded outpost,
+# worker = background jobs. Both need the same settings.
+# Deploy after `databases`.
+#
+# The old stack also loaded .env.authentik with env_file. That's gone (it
+# handed every variable to the container). If .env.authentik held settings
+# that aren't below, add them to x-authentik-env one by one.
+name: auth
+
+# Shared settings for server and worker. "x-" blocks are ignored by Compose
+# itself; the &anchor / <<: *anchor syntax just copies them into both services.
+x-authentik-env: &authentik-env
+  AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:?AUTHENTIK_SECRET_KEY missing (Bitwarden)}
+  AUTHENTIK_POSTGRESQL__HOST: postgres
+  AUTHENTIK_POSTGRESQL__NAME: ${PG_DB:-authentik}
+  AUTHENTIK_POSTGRESQL__USER: ${PG_USER:-authentik}
+  AUTHENTIK_POSTGRESQL__PASSWORD: ${PG_PASS:?PG_PASS missing (Bitwarden)}
+  # Email (password resets, notifications). Port 465 = implicit TLS.
+  AUTHENTIK_EMAIL__HOST: ${SMTP_HOST}
+  AUTHENTIK_EMAIL__PORT: ${SMTP_PORT}
+  AUTHENTIK_EMAIL__USERNAME: ${SMTP_USERNAME:?SMTP_USERNAME missing (Bitwarden or shared/.env)}
+  AUTHENTIK_EMAIL__PASSWORD: ${SMTP_PASSWORD:?SMTP_PASSWORD missing (Bitwarden)}
+  AUTHENTIK_EMAIL__USE_SSL: "true"
+  AUTHENTIK_EMAIL__USE_TLS: "false"
+  AUTHENTIK_EMAIL__FROM: ${SMTP_FROM}
+  TZ: ${TIMEZONE}
+
+services:
+  authentik-server:
+    image: ghcr.io/goauthentik/server:${AUTHENTIK_TAG:-2026.8.2}
+    container_name: authentik-server
+    command: server
+    restart: unless-stopped
+    shm_size: 512mb
+    environment:
+      <<: *authentik-env
+    # Kept from the old stack (LAN only). No longer needed once Traefik works.
+    ports:
+      - 9000:9000
+      - 9443:9443
+    volumes:
+      - ${APPDATA}/authentik/data:/data
+      - ${APPDATA}/authentik/custom-templates:/templates
+    networks:
+      - proxy
+      - database
+    labels:
+      traefik.enable: "true"
+      traefik.http.services.authentik.loadbalancer.server.port: "9000"
+      # The Authentik web UI itself.
+      traefik.http.routers.authentik.rule: Host(`${HOST_AUTHENTIK}`)
+      traefik.http.routers.authentik.entrypoints: websecure
+      traefik.http.routers.authentik.service: authentik
+      # Phase 3 forward auth: after login, Authentik redirects back to
+      # https://<app>/outpost.goauthentik.io/... on the APP's own hostname.
+      # This router sends that path, on any hostname, to Authentik. High
+      # priority so it wins over the app's own router.
+      traefik.http.routers.authentik-outpost.rule: PathPrefix(`/outpost.goauthentik.io/`)
+      traefik.http.routers.authentik-outpost.entrypoints: websecure
+      traefik.http.routers.authentik-outpost.priority: "1000"
+      traefik.http.routers.authentik-outpost.service: authentik
+
+  authentik-worker:
+    image: ghcr.io/goauthentik/server:${AUTHENTIK_TAG:-2026.8.2}
+    container_name: authentik_worker
+    command: worker
+    restart: unless-stopped
+    shm_size: 512mb
+    # Kept as root for now so file ownership in /data and /certs doesn't
+    # change during the migration. Revisit in Phase 3.
+    user: root
+    environment:
+      <<: *authentik-env
+    volumes:
+      # The Docker socket mount is REMOVED. It's only needed if Authentik
+      # manages outposts as Docker containers. If you use that, put it back
+      # (or better: point Authentik at the socket proxy).
+      # - /var/run/docker.sock:/var/run/docker.sock
+      - ${APPDATA}/authentik/data:/data
+      - ${APPDATA}/authentik/certs:/certs
+      - ${APPDATA}/authentik/custom-templates:/templates
+    networks:
+      - database
+      # The worker sends email and fetches things from the internet.
+      # The database network is internal (no internet), so it needs this too.
+      - proxy
+
+networks:
+  proxy:
+    external: true
+  database:
+    external: true
