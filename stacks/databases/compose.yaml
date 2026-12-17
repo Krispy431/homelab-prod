@@ -45,7 +45,7 @@ services:
       PGADMIN_LISTEN_ADDRESS: ${PGA_LISTEN_ADD:-[::]}
       # pgAdmin keeps its own settings (saved servers, users) in Postgres.
       # Built here instead of in an env file because it contains the password.
-      PGADMIN_CONFIG_DATABASE_URI: '"postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${PGA_DB_NAME:?PGA_DB_NAME not set in shared/.env}"'
+      PGADMIN_CONFIG_DATABASE_URI: '"postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${PGA_DB_NAME:?PGA_DB_NAME not set in stacks/databases/.env}"'
       PGADMIN_CONFIG_MAIL_SERVER: '"${SMTP_HOST}"'
       PGADMIN_CONFIG_MAIL_PORT: ${SMTP_PORT}
       PGADMIN_CONFIG_MAIL_USE_SSL: ${PGA_MAIL_SSL:-False}

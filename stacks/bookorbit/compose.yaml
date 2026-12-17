@@ -7,7 +7,7 @@ name: bookorbit
 
 services:
   bookorbit:
-    image: ${BOOKORBIT_IMAGE:?BOOKORBIT_IMAGE not set in shared/.env}
+    image: ${BOOKORBIT_IMAGE:?BOOKORBIT_IMAGE not set in stacks/bookorbit/.env}
     container_name: bookorbit-app
     restart: unless-stopped
     init: true
@@ -33,7 +33,7 @@ services:
     ports:
       - ${BOOKORBIT_PORT:-3000}:${BOOKORBIT_PORT:-3000}
     volumes:
-      - ${BOOKORBIT_BOOKS_PATH:?BOOKORBIT_BOOKS_PATH not set in shared/.env}:/books
+      - ${BOOKORBIT_BOOKS_PATH:?BOOKORBIT_BOOKS_PATH not set in stacks/bookorbit/.env}:/books
       - ${APPDATA}/bookorbit/data:/data
       - ${DOWNLOADS_DIR}:/downloads
       - ${APPDATA}/shared:/shared

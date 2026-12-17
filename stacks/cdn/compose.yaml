@@ -13,7 +13,7 @@ services:
       - no-new-privileges:true
     volumes:
       # Read-only: the web server can serve the files but never change them.
-      - ${CDN_ROOT:?CDN_ROOT not set in shared/.env}:/usr/share/nginx/html:ro
+      - ${CDN_ROOT:?CDN_ROOT not set in stacks/cdn/.env}:/usr/share/nginx/html:ro
     networks:
       - proxy
     labels:
