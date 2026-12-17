@@ -12,10 +12,12 @@ All the configurations (compose files, .env files, everything; with the exceptio
 # Layout
 
 ```
-shared/.env              all NON-secret config (paths, IDs, hostnames). Public!
+shared/.env              NON-secret config used by more than one stack. Public!
 scripts/
   create-networks.sh     one-time: creates the shared networks
 stacks/
+  <name>/compose.yaml    the stack itself
+  <name>/.env            NON-secret config used only by this stack. Public!
   core/                  traefik, socket-proxy, whoami (test)
     traefik/traefik.yaml       Traefik static config
     traefik/dynamic/*.yaml     shared middlewares, Proxmox GUI route
@@ -32,6 +34,24 @@ stacks/
   - `proxy`: Traefik + all web UIs
   - `database`: internal, no internet. Postgres + apps that use it
   - `socket`: internal. socket-proxy + Traefik + Homepage
+
+# Env files
+
+| File | Holds | How it's loaded |
+|---|---|---|
+| `stacks/<name>/.env` | Values only this stack uses (hostnames, app settings) | Automatically: Compose loads a `.env` next to the compose file |
+| `shared/.env` | Values used by **more than one** stack (timezone, IDs, paths, SMTP host) | Dockhand's "Additional env file" field |
+| Bitwarden | Secrets | Dockhand's secret provider |
+
+**Rule: every variable is defined in exactly one file.** Dockhand's precedence is editor > `shared/.env` > stack `.env`, so a variable defined in both silently takes the shared value.
+
+All of these are used for **interpolation** only (`${VAR}` in the compose file). A container only receives the variables its `environment:` section lists.
+
+Checking a stack by hand (from its folder):
+```bash
+docker compose --env-file .env --env-file ../../shared/.env config -q
+```
+Passing `--env-file` turns off the automatic `.env` loading, so both files have to be named. Errors about Bitwarden secrets are expected here, because those only exist when Dockhand deploys.
 
 # Secrets
 
@@ -58,7 +78,7 @@ Missing required secrets make the deploy fail with a clear message, on purpose.
 | Stack name | `core`, `databases`, … (same as the folder) |
 | Repository | `Krispy431/homelab-prod`, branch `main` |
 | Compose file path | `stacks/<name>/compose.yaml` |
-| Additional env file | `shared/.env` (check whether Dockhand wants it relative to the repo root or to the compose file: `../../shared/.env`) |
+| Additional env file | `shared/.env` (check whether Dockhand wants it relative to the repo root or to the compose file: `../../shared/.env`). The stack's own `.env` needs no setting; it's loaded automatically. |
 | Secret provider | Bitwarden, project `prod` |
 
 ## ⚠️ Dockhand: bind-mount paths
@@ -69,7 +89,7 @@ Check this before deploying `core`. If Traefik starts with no config, or the dyn
 # Runbook
 
 ## Phase 0: before touching anything
-1. Fill every `TODO` in `shared/.env` and check every `CHECK`.
+1. Fill every `TODO` and check every `CHECK` in `shared/.env` and `stacks/*/.env`.
 2. Add the new secrets (`CF_DNS_API_TOKEN`, `SMTP_USERNAME`) to Bitwarden.
 3. Fill in the Proxmox IP and hostname in `stacks/core/traefik/dynamic/proxmox.yaml`.
 4. Compare the old `.env` / `.env.authentik` with the new stacks. `env_file:` is gone, so anything an app needed from those files must now be listed explicitly.
@@ -82,7 +102,7 @@ Check this before deploying `core`. If Traefik starts with no config, or the dyn
 
 ## Phase 1: Traefik dry run (old stack keeps running)
 1. `scripts/create-networks.sh` on the server.
-2. Deploy `core`. Traefik listens on **8080/8443** (see `shared/.env`).
+2. Deploy `core`. Traefik listens on **8080/8443** (see `stacks/core/.env`).
 3. Watch `docker logs -f traefik` until the wildcard certificate is issued.
 4. From a LAN machine:
    `curl --resolve whoami.krispy.fi:8443:<VM-IP> https://whoami.krispy.fi:8443`
@@ -93,7 +113,7 @@ Check this before deploying `core`. If Traefik starts with no config, or the dyn
 2. In Dockhand, **turn off scheduled sync** on the old `homeserver` stack, then stop it. Never `down -v`.
 3. Deploy in order, checking each one before the next:
    `databases` → `auth` → `bookorbit`, `planka`, `homepage`, `cdn`, `emby` → `media`
-4. In `shared/.env` set `TRAEFIK_HTTP_PORT=80` and `TRAEFIK_HTTPS_PORT=443`, then redeploy `core`.
+4. In `stacks/core/.env` set `TRAEFIK_HTTP_PORT=80` and `TRAEFIK_HTTPS_PORT=443`, then redeploy `core`.
 5. Test every hostname, from the LAN and from outside (mobile data).
 
 **Rollback:** stop the new stacks, then start the old `homeserver` stack again in Dockhand. Its files are untouched in the old repo.

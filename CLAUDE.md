@@ -6,7 +6,13 @@ Deployed by **Dockhand** as one Git stack per `stacks/<name>/compose.yaml`.
 ## Rules
 - **This repo is public.** No secrets in any file, ever. Secrets come from
   Bitwarden Secrets Manager (project "prod") through Dockhand at deploy time.
-- `shared/.env` holds all non-secret config and is the only env file.
+- Non-secret config lives in two kinds of env files, both committed:
+  - `stacks/<name>/.env`: values only that stack uses. Loaded automatically (it sits
+    next to the compose file).
+  - `shared/.env`: values used by MORE than one stack. Set as Dockhand's
+    "Additional env file" on every stack.
+- Every variable is defined in exactly ONE of those files. Dockhand's precedence is
+  editor > `shared/.env` > stack `.env`, so a duplicate silently loses to the shared value.
 - Never use `env_file:` in a service. Pass values one by one with `environment:`.
 - Networks `proxy`, `database` and `socket` are external (`scripts/create-networks.sh`).
 - Web UIs are exposed through Traefik labels (`traefik.enable=true`), never by
