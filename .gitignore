@@ -3,6 +3,7 @@
 #  committed on purpose.)
 *.env
 !shared/.env
+!stacks/*/.env
 .env.*
 secrets/
 *.local
