@@ -9,8 +9,8 @@ name: media
 
 # Common bits, copied into services with <<: *name
 x-media-env: &media-env
-  PUID: ${MEDIA_PUGID}
-  PGID: ${MEDIA_PUGID}
+  PUID: ${PUGID_MEDIA}
+  PGID: ${PUGID_MEDIA}
   TZ: ${TIMEZONE}
 
 x-media-volumes:
@@ -52,7 +52,7 @@ services:
       - proxy
     labels:
       traefik.enable: "true"
-      traefik.http.routers.prowlarr.rule: Host(`${HOST_PROWLARR}`)
+      traefik.http.routers.prowlarr.rule: Host(`${MEDIA_PROWLARR_HOSTNAME}`)
       traefik.http.routers.prowlarr.entrypoints: websecure
       traefik.http.services.prowlarr.loadbalancer.server.port: "9696"
 
@@ -62,11 +62,11 @@ services:
     restart: unless-stopped
     group_add:
       - ${DOCKER_GROUP_ID}
-      - ${MEDIA_PUGID}
+      - ${PUGID_MEDIA}
     environment:
       # sabnzbd-specific user/group that secures its directory. DO NOT CHANGE.
-      PUID: ${NZB_PUGID}
-      PGID: ${NZB_PUGID}
+      PUID: ${MEDIA_SABNZBD_PUGID}
+      PGID: ${MEDIA_SABNZBD_PUGID}
       TZ: ${TIMEZONE}
     volumes:
       - ${APPDATA}/sabnzbd:/config
@@ -78,7 +78,7 @@ services:
       - proxy
     labels:
       traefik.enable: "true"
-      traefik.http.routers.sabnzbd.rule: Host(`${HOST_SABNZBD}`)
+      traefik.http.routers.sabnzbd.rule: Host(`${MEDIA_SABNZBD_HOSTNAME}`)
       traefik.http.routers.sabnzbd.entrypoints: websecure
       traefik.http.services.sabnzbd.loadbalancer.server.port: "8080"
 
@@ -105,7 +105,7 @@ services:
       - proxy
     labels:
       traefik.enable: "true"
-      traefik.http.routers.qbittorrent.rule: Host(`${HOST_QBITTORRENT}`)
+      traefik.http.routers.qbittorrent.rule: Host(`${MEDIA_QBITTORRENT_HOSTNAME}`)
       traefik.http.routers.qbittorrent.entrypoints: websecure
       traefik.http.services.qbittorrent.loadbalancer.server.port: "8625"
 
@@ -127,7 +127,7 @@ services:
       - proxy
     labels:
       traefik.enable: "true"
-      traefik.http.routers.sonarr.rule: Host(`${HOST_SONARR}`)
+      traefik.http.routers.sonarr.rule: Host(`${MEDIA_SONARR_HOSTNAME}`)
       traefik.http.routers.sonarr.entrypoints: websecure
       traefik.http.services.sonarr.loadbalancer.server.port: "8989"
 
@@ -149,7 +149,7 @@ services:
       - proxy
     labels:
       traefik.enable: "true"
-      traefik.http.routers.radarr.rule: Host(`${HOST_RADARR}`)
+      traefik.http.routers.radarr.rule: Host(`${MEDIA_RADARR_HOSTNAME}`)
       traefik.http.routers.radarr.entrypoints: websecure
       traefik.http.services.radarr.loadbalancer.server.port: "7878"
 
@@ -171,7 +171,7 @@ services:
       - proxy
     labels:
       traefik.enable: "true"
-      traefik.http.routers.lidarr.rule: Host(`${HOST_LIDARR}`)
+      traefik.http.routers.lidarr.rule: Host(`${MEDIA_LIDARR_HOSTNAME}`)
       traefik.http.routers.lidarr.entrypoints: websecure
       traefik.http.services.lidarr.loadbalancer.server.port: "8686"
 
@@ -205,7 +205,7 @@ services:
       - proxy
     labels:
       traefik.enable: "true"
-      traefik.http.routers.seerr.rule: Host(`${HOST_SEERR}`)
+      traefik.http.routers.seerr.rule: Host(`${MEDIA_SEERR_HOSTNAME}`)
       traefik.http.routers.seerr.entrypoints: websecure
       traefik.http.services.seerr.loadbalancer.server.port: "5055"
 

@@ -13,13 +13,13 @@ services:
     container_name: postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_USER: ${DATABASES_POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD missing (Bitwarden)}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_DB: ${DATABASES_POSTGRES_DB}
       PGDATA: /var/lib/postgresql/data/pgdata
     volumes:
       - psql_data:/var/lib/postgresql/data
-      - ${HOMEDIR}/backups:/backups
+      - ${DATABASES_BACKUP_DIR}:/backups
     healthcheck:
       test:
         - CMD-SHELL
@@ -39,20 +39,20 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGA_ADMIN_EMAIL}
+      PGADMIN_DEFAULT_EMAIL: ${DATABASES_PGADMIN_EMAIL}
       PGADMIN_DEFAULT_PASSWORD: ${PGA_DEFAULT_PASS:?PGA_DEFAULT_PASS missing (Bitwarden)}
-      PGADMIN_DISABLE_POSTFIX: ${PGA_USE_EXTERNAL_MAIL:-}
-      PGADMIN_LISTEN_ADDRESS: ${PGA_LISTEN_ADD:-[::]}
+      PGADMIN_DISABLE_POSTFIX: ${DATABASES_PGADMIN_USE_EXTERNAL_MAIL:-}
+      PGADMIN_LISTEN_ADDRESS: ${DATABASES_PGADMIN_LISTEN_ADDRESS:-[::]}
       # pgAdmin keeps its own settings (saved servers, users) in Postgres.
       # Built here instead of in an env file because it contains the password.
-      PGADMIN_CONFIG_DATABASE_URI: '"postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${PGA_DB_NAME:?PGA_DB_NAME not set in stacks/databases/.env}"'
+      PGADMIN_CONFIG_DATABASE_URI: '"postgresql://${DATABASES_POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${DATABASES_PGADMIN_DB_NAME:?DATABASES_PGADMIN_DB_NAME not set in stacks/databases/.env}"'
       PGADMIN_CONFIG_MAIL_SERVER: '"${SMTP_HOST}"'
       PGADMIN_CONFIG_MAIL_PORT: ${SMTP_PORT}
-      PGADMIN_CONFIG_MAIL_USE_SSL: ${PGA_MAIL_SSL:-False}
-      PGADMIN_CONFIG_MAIL_USE_TLS: ${PGA_MAIL_TLS:-False}
+      PGADMIN_CONFIG_MAIL_USE_SSL: ${DATABASES_PGADMIN_MAIL_SSL:-False}
+      PGADMIN_CONFIG_MAIL_USE_TLS: ${DATABASES_PGADMIN_MAIL_TLS:-False}
       PGADMIN_CONFIG_MAIL_USERNAME: '"${SMTP_USERNAME:?SMTP_USERNAME missing (Bitwarden or shared/.env)}"'
       PGADMIN_CONFIG_MAIL_PASSWORD: '"${SMTP_PASSWORD:?SMTP_PASSWORD missing (Bitwarden)}"'
-      PGADMIN_CONFIG_MAIL_DEBUG: ${PGA_MAIL_DEBUG:-False}
+      PGADMIN_CONFIG_MAIL_DEBUG: ${DATABASES_PGADMIN_MAIL_DEBUG:-False}
       PGADMIN_CONFIG_SECURITY_EMAIL_SENDER: '"${SMTP_FROM}"'
     # Kept from the old stack (LAN only). No longer needed once Traefik works.
     ports:
@@ -64,7 +64,7 @@ services:
       - database
     labels:
       traefik.enable: "true"
-      traefik.http.routers.pgadmin.rule: Host(`${HOST_PGADMIN}`)
+      traefik.http.routers.pgadmin.rule: Host(`${DATABASES_PGADMIN_HOSTNAME}`)
       traefik.http.routers.pgadmin.entrypoints: websecure
       traefik.http.services.pgadmin.loadbalancer.server.port: "80"
 

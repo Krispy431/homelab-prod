@@ -41,8 +41,8 @@ services:
       # Bitwarden secret. Cloudflare API token with Zone → DNS → Edit, krispy.fi only.
       CF_DNS_API_TOKEN: ${CF_DNS_API_TOKEN:?CF_DNS_API_TOKEN missing (Bitwarden)}
     ports:
-      - "${TRAEFIK_HTTP_PORT:-80}:80"
-      - "${TRAEFIK_HTTPS_PORT:-443}:443"
+      - "${CORE_HTTP_PORT:-80}:80"
+      - "${CORE_HTTPS_PORT:-443}:443"
     volumes:
       # Config from this repo (read-only).
       # IMPORTANT: relative paths are resolved where Dockhand runs compose.
@@ -62,7 +62,7 @@ services:
     labels:
       traefik.enable: "true"
       # Dashboard, LAN only. api@internal is Traefik's built-in dashboard service.
-      traefik.http.routers.dashboard.rule: Host(`${HOST_TRAEFIK}`)
+      traefik.http.routers.dashboard.rule: Host(`${CORE_TRAEFIK_HOSTNAME}`)
       traefik.http.routers.dashboard.entrypoints: websecure
       traefik.http.routers.dashboard.service: api@internal
       traefik.http.routers.dashboard.middlewares: lan-only@file
@@ -77,7 +77,7 @@ services:
       - proxy
     labels:
       traefik.enable: "true"
-      traefik.http.routers.whoami.rule: Host(`${HOST_WHOAMI}`)
+      traefik.http.routers.whoami.rule: Host(`${CORE_WHOAMI_HOSTNAME}`)
       traefik.http.routers.whoami.entrypoints: websecure
       traefik.http.routers.whoami.middlewares: lan-only@file
       traefik.http.services.whoami.loadbalancer.server.port: "80"

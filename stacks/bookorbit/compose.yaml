@@ -22,8 +22,8 @@ services:
       SETUP_BOOTSTRAP_TOKEN: ${SETUP_BOOTSTRAP_TOKEN:?SETUP_BOOTSTRAP_TOKEN missing (Bitwarden)}
       BOOK_REQUEST_ENCRYPTION_KEY: ${BOOK_REQUEST_ENCRYPTION_KEY:-}
       # Public URL. Now built from the hostname instead of a separate variable.
-      APP_URL: https://${HOST_BOOKORBIT}
-      CLIENT_URL: https://${HOST_BOOKORBIT}
+      APP_URL: https://${BOOKORBIT_HOSTNAME}
+      CLIENT_URL: https://${BOOKORBIT_HOSTNAME}
       PUID: ${BOOKORBIT_PUID:?BOOKORBIT_PUID not set in stacks/bookorbit/.env}
       PGID: ${BOOKORBIT_PGID:?BOOKORBIT_PGID not set in stacks/bookorbit/.env}
       NODE_MAX_OLD_SPACE_SIZE: ${BOOKORBIT_NODE_MAX_OLD_SPACE_SIZE:-auto}
@@ -67,7 +67,7 @@ services:
       - database
     labels:
       traefik.enable: "true"
-      traefik.http.routers.bookorbit.rule: Host(`${HOST_BOOKORBIT}`)
+      traefik.http.routers.bookorbit.rule: Host(`${BOOKORBIT_HOSTNAME}`)
       traefik.http.routers.bookorbit.entrypoints: websecure
       traefik.http.services.bookorbit.loadbalancer.server.port: "3000"
 

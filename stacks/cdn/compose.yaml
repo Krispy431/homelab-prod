@@ -18,7 +18,7 @@ services:
       - proxy
     labels:
       traefik.enable: "true"
-      traefik.http.routers.cdn.rule: Host(`${HOST_CDN}`)
+      traefik.http.routers.cdn.rule: Host(`${CDN_HOSTNAME}`)
       traefik.http.routers.cdn.entrypoints: websecure
       traefik.http.services.cdn.loadbalancer.server.port: "80"
 

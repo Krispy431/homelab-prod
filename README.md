@@ -45,6 +45,8 @@ stacks/
 
 **Rule: every variable is defined in exactly one file.** Dockhand's precedence is editor > `shared/.env` > stack `.env`, so a variable defined in both silently takes the shared value.
 
+**Naming:** a stack-specific variable starts with its stack's folder name (`MEDIA_SONARR_HOSTNAME` lives in `stacks/media/.env`). Shared variables have **no** stack prefix (`TIMEZONE`, `SMTP_HOST`, `PUGID_MEDIA`) and live in `shared/.env`. So the name alone tells you which file to open. Secret names in Bitwarden keep their existing names.
+
 All of these are used for **interpolation** only (`${VAR}` in the compose file). A container only receives the variables its `environment:` section lists.
 
 Checking a stack by hand (from its folder):
@@ -113,7 +115,7 @@ Check this before deploying `core`. If Traefik starts with no config, or the dyn
 2. In Dockhand, **turn off scheduled sync** on the old `homeserver` stack, then stop it. Never `down -v`.
 3. Deploy in order, checking each one before the next:
    `databases` → `auth` → `bookorbit`, `planka`, `homepage`, `cdn`, `emby` → `media`
-4. In `stacks/core/.env` set `TRAEFIK_HTTP_PORT=80` and `TRAEFIK_HTTPS_PORT=443`, then redeploy `core`.
+4. In `stacks/core/.env` set `CORE_HTTP_PORT=80` and `CORE_HTTPS_PORT=443`, then redeploy `core`.
 5. Test every hostname, from the LAN and from outside (mobile data).
 
 **Rollback:** stop the new stacks, then start the old `homeserver` stack again in Dockhand. Its files are untouched in the old repo.

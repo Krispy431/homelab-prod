@@ -16,7 +16,7 @@ services:
     # after a reboot.
     restart: unless-stopped
     environment:
-      HOMEPAGE_ALLOWED_HOSTS: ${HOST_HOMEPAGE}
+      HOMEPAGE_ALLOWED_HOSTS: ${HOMEPAGE_HOSTNAME}
       TZ: ${TIMEZONE}
     # Kept from the old stack (LAN only). No longer needed once Traefik works.
     ports:
@@ -30,7 +30,7 @@ services:
       - socket
     labels:
       traefik.enable: "true"
-      traefik.http.routers.homepage.rule: Host(`${HOST_HOMEPAGE}`)
+      traefik.http.routers.homepage.rule: Host(`${HOMEPAGE_HOSTNAME}`)
       traefik.http.routers.homepage.entrypoints: websecure
       traefik.http.services.homepage.loadbalancer.server.port: "3000"
 

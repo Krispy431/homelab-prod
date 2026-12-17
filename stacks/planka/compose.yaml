@@ -13,7 +13,7 @@ services:
     container_name: planka
     restart: unless-stopped
     environment:
-      BASE_URL: https://${HOST_PLANKA}
+      BASE_URL: https://${PLANKA_HOSTNAME}
       DATABASE_URL: postgresql://planka:${PLANKA_DB_PASSWORD:?PLANKA_DB_PASSWORD missing (Bitwarden)}@postgres/planka
       SECRET_KEY: ${PLANKA_SECRET_KEY:?PLANKA_SECRET_KEY missing (Bitwarden)}
       # Planka is behind a reverse proxy, so this lets it see real client IPs.
@@ -29,7 +29,7 @@ services:
       - database
     labels:
       traefik.enable: "true"
-      traefik.http.routers.planka.rule: Host(`${HOST_PLANKA}`)
+      traefik.http.routers.planka.rule: Host(`${PLANKA_HOSTNAME}`)
       traefik.http.routers.planka.entrypoints: websecure
       traefik.http.services.planka.loadbalancer.server.port: "1337"
 
