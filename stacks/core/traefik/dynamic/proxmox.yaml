@@ -19,7 +19,7 @@ http:
       loadBalancer:
         serversTransport: proxmox-selfsigned
         servers:
-          - url: "http://192.168.1.150:8006"
+          - url: "https://192.168.1.150:8006"
 
   serversTransports:
     # Proxmox uses a self-signed certificate on :8006. Traefik checks upstream

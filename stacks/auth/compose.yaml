@@ -23,6 +23,8 @@ x-authentik-env: &authentik-env
   AUTHENTIK_EMAIL__USE_SSL: "true"
   AUTHENTIK_EMAIL__USE_TLS: "false"
   AUTHENTIK_EMAIL__FROM: ${SMTP_FROM}
+  AUTHENTIK_EMAIL__TIMEOUT: ${AUTH_EMAIL_TIMEOUT:?AUTH_EMAIL_TIMEOUT not set in stacks/auth/.env}
+  AUTHENTIK_ERROR_REPORTING__ENABLED: ${AUTH_ERROR_REPORTING_ENABLED:?AUTH_ERROR_REPORTING_ENABLED not set in stacks/auth/.env}
   TZ: ${TIMEZONE}
 
 services:
@@ -36,8 +38,8 @@ services:
       <<: *authentik-env
     # Kept from the old stack (LAN only). No longer needed once Traefik works.
     ports:
-      - 9000:9000
-      - 9443:9443
+      - ${AUTH_PORT_HTTP:?AUTH_PORT_HTTP not set in stacks/auth/.env}:9000
+      - ${AUTH_PORT_HTTPS:?AUTH_PORT_HTTPS not set in stacks/auth/.env}:9443
     volumes:
       - ${APPDATA}/authentik/data:/data
       - ${APPDATA}/authentik/custom-templates:/templates

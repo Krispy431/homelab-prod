@@ -15,7 +15,6 @@ x-media-env: &media-env
 
 x-media-volumes:
   - &downloads ${DOWNLOADS_DIR}:/downloads
-  - &shared ${APPDATA}/shared:/shared
   - &library ${LIBRARY_DIR}:/library
 
 services:
@@ -31,7 +30,6 @@ services:
     volumes:
       - ${APPDATA}/flaresolverr:/config
       - *downloads
-      - *shared
     ports:
       - 8191:8191
     networks:
@@ -48,7 +46,6 @@ services:
     volumes:
       - ${APPDATA}/prowlarr:/config
       - *downloads
-      - *shared
     ports:
       - 9696:9696
     networks:
@@ -75,7 +72,6 @@ services:
       - ${APPDATA}/sabnzbd:/config
       - ${DOWNLOADS_DIR}/nzb/intermediate:/incomplete-downloads
       - *downloads
-      - *shared
     ports:
       - 8635:8080
     networks:
@@ -100,7 +96,6 @@ services:
     volumes:
       - ${APPDATA}/qbittorrent:/config
       - *downloads
-      - *shared
     ports:
       - 8625:8625
       # Peer connections. This one stays even after the LAN ports are dropped.
@@ -126,7 +121,6 @@ services:
       - ${APPDATA}/sonarr:/config
       - *library
       - *downloads
-      - *shared
     ports:
       - 8989:8989
     networks:
@@ -149,7 +143,6 @@ services:
       - ${APPDATA}/radarr:/config
       - *library
       - *downloads
-      - *shared
     ports:
       - 7878:7878
     networks:
@@ -172,7 +165,6 @@ services:
       - ${APPDATA}/lidarr:/config
       - *library
       - *downloads
-      - *shared
     ports:
       - 8686:8686
     networks:
@@ -197,7 +189,6 @@ services:
     volumes:
       - ${APPDATA}/seerr/config:/app/config
       - *downloads
-      - *shared
     ports:
       - 5055:5055
     healthcheck:

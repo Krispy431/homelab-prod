@@ -47,8 +47,7 @@ services:
       # Config from this repo (read-only).
       # IMPORTANT: relative paths are resolved where Dockhand runs compose.
       # See README → "Dockhand: bind-mount paths" before the first deploy.
-      - ./traefik/traefik.yaml:/etc/traefik/traefik.yaml:ro
-      - ./traefik/dynamic:/etc/traefik/dynamic:ro
+      - ./traefik:/etc/traefik:ro
       # State: acme.json (certificates + private keys). Back this up.
       - ${APPDATA}/traefik:/data
     healthcheck:

@@ -15,7 +15,7 @@ services:
       - ${DOCKER_GROUP_ID}
     environment:
       NODE_ENV: production
-      PORT: ${BOOKORBIT_PORT:-3000}
+      PORT: 3000
       # Secrets from Bitwarden (same names as before).
       DATABASE_URL: ${DATABASE_URL:-}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET missing (Bitwarden)}
@@ -24,19 +24,20 @@ services:
       # Public URL. Now built from the hostname instead of a separate variable.
       APP_URL: https://${HOST_BOOKORBIT}
       CLIENT_URL: https://${HOST_BOOKORBIT}
-      PUID: 1000
-      PGID: 1000
-      NODE_MAX_OLD_SPACE_SIZE: auto
+      PUID: ${BOOKORBIT_PUID:?BOOKORBIT_PUID not set in stacks/bookorbit/.env}
+      PGID: ${BOOKORBIT_PGID:?BOOKORBIT_PGID not set in stacks/bookorbit/.env}
+      NODE_MAX_OLD_SPACE_SIZE: ${BOOKORBIT_NODE_MAX_OLD_SPACE_SIZE:-auto}
+      BOOKORBIT_FIX_PERMISSIONS: ${BOOKORBIT_FIX_PERMISSIONS:?BOOKORBIT_FIX_PERMISSIONS not set in stacks/bookorbit/.env}
+      OIDC_ALLOW_LOCAL_ISSUERS: ${BOOKORBIT_OIDC_ALLOW_LOCAL_ISSUERS:?BOOKORBIT_OIDC_ALLOW_LOCAL_ISSUERS not set in stacks/bookorbit/.env}
       BOOK_DOCK_PATH: ${BOOKORBIT_DOCK_PATH:-}
       LIBRARY_BROWSE_ROOT: ${BOOKORBIT_LIBRARY_BROWSE_ROOT:-}
     # Kept from the old stack (LAN only). No longer needed once Traefik works.
     ports:
-      - ${BOOKORBIT_PORT:-3000}:${BOOKORBIT_PORT:-3000}
+      - ${BOOKORBIT_HOST_PORT:?BOOKORBIT_HOST_PORT not set in stacks/bookorbit/.env}:3000
     volumes:
       - ${BOOKORBIT_BOOKS_PATH:?BOOKORBIT_BOOKS_PATH not set in stacks/bookorbit/.env}:/books
       - ${APPDATA}/bookorbit/data:/data
       - ${DOWNLOADS_DIR}:/downloads
-      - ${APPDATA}/shared:/shared
     read_only: true
     tmpfs:
       - /tmp
@@ -68,7 +69,7 @@ services:
       traefik.enable: "true"
       traefik.http.routers.bookorbit.rule: Host(`${HOST_BOOKORBIT}`)
       traefik.http.routers.bookorbit.entrypoints: websecure
-      traefik.http.services.bookorbit.loadbalancer.server.port: "${BOOKORBIT_PORT:-3000}"
+      traefik.http.services.bookorbit.loadbalancer.server.port: "3000"
 
 networks:
   proxy:
