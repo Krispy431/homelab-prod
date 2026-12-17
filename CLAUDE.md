@@ -24,6 +24,7 @@ Deployed by **Dockhand** as one Git stack per `stacks/<name>/compose.yaml`.
 - Never suggest `docker compose down -v` on production: it deletes volumes.
 - Kris is learning: explain what changes do and why, not just what to type.
 - Before generating code into a file or anything outside the chat, ask for confirmation so I can try writing it myself. If I agree, leave the code uncommented so I can annotate it.
+- When describing steps we'll walk through later, label that part clearly as "OVERVIEW — don't do these yet" and keep it visibly separate from the steps I should do now ("Do now"). Never mix the two in one list.
 
 ## Deploy order
 core → databases → auth → everything else. See README.md for the runbook.
