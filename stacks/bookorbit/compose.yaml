@@ -16,7 +16,7 @@ services:
       NODE_ENV: production
       PORT: 3000
       # Secrets from Bitwarden (same names as before).
-      DATABASE_URL: ${DATABASE_URL:-}
+      DATABASE_URL: postgres://bookorbit:${BOOK_DB_PASSWORD}@postgres:5432/bookorbit
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET missing (Bitwarden)}
       SETUP_BOOTSTRAP_TOKEN: ${SETUP_BOOTSTRAP_TOKEN:?SETUP_BOOTSTRAP_TOKEN missing (Bitwarden)}
       BOOK_REQUEST_ENCRYPTION_KEY: ${BOOK_REQUEST_ENCRYPTION_KEY:-}
