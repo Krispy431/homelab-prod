@@ -21,7 +21,8 @@ stacks/
   auth/                  authentik server + worker
   media/                 prowlarr, sonarr, radarr, lidarr, flaresolverr,
                          qbittorrent, sabnzbd, seerr
-  emby/                  emby (to be replaced by Jellyfin)
+  jellyfin/              jellyfin (media server)
+  emby/                  emby (fallback only, not deployed)
   bookorbit/  planka/  homepage/  cdn/
 ```
 
@@ -110,7 +111,7 @@ Check this before deploying `core`. If Traefik starts with no config, or the dyn
 1. **Backup gate done?**
 2. In Dockhand, **turn off scheduled sync** on the old `homeserver` stack, then stop it. Never `down -v`.
 3. Deploy in order, checking each one before the next:
-   `databases` → `auth` → `bookorbit`, `planka`, `homepage`, `cdn`, `emby` → `media`
+   `databases` → `auth` → `bookorbit`, `planka`, `homepage`, `cdn`, `jellyfin` → `media`
 4. In `stacks/core/.env` set `CORE_HTTP_PORT=80` and `CORE_HTTPS_PORT=443`, then redeploy `core`.
 5. Test every hostname, from the LAN and from outside (mobile data).
 
