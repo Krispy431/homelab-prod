@@ -42,7 +42,7 @@ stacks/
 
 **Rule: every variable is defined in exactly one file.** Dockhand's precedence is editor > `shared/.env` > stack `.env`, so a variable defined in both silently takes the shared value.
 
-**Naming:** a stack-specific variable starts with its stack's folder name (`MEDIA_SONARR_HOSTNAME` lives in `stacks/media/.env`). Shared variables have **no** stack prefix (`TIMEZONE`, `SMTP_HOST`, `PUGID_MEDIA`) and live in `shared/.env`. So the name alone tells you which file to open. Secret names in Bitwarden keep their existing names.
+**Naming:** a stack-specific variable starts with its stack's folder name (`MEDIA_SEERR_HOSTNAME` lives in `stacks/media/.env`). Shared variables have **no** stack prefix (`TIMEZONE`, `SMTP_HOST`, `PUGID_MEDIA`) and live in `shared/.env`. So the name alone tells you which file to open. Secret names in Bitwarden keep their existing names.
 
 All of these are used for **interpolation** only (`${VAR}` in the compose file). A container only receives the variables its `environment:` section lists.
 

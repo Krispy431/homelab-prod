@@ -50,7 +50,7 @@ services:
       - proxy
     labels:
       traefik.enable: "true"
-      traefik.http.routers.prowlarr.rule: Host(`${MEDIA_PROWLARR_HOSTNAME}`)
+      traefik.http.routers.prowlarr.rule: Host(`${MEDIA_HOSTNAME}`) && PathPrefix(`/prowlarr`)
       traefik.http.routers.prowlarr.entrypoints: websecure
       traefik.http.services.prowlarr.loadbalancer.server.port: "9696"
 
@@ -75,7 +75,7 @@ services:
       - proxy
     labels:
       traefik.enable: "true"
-      traefik.http.routers.sabnzbd.rule: Host(`${MEDIA_SABNZBD_HOSTNAME}`)
+      traefik.http.routers.sabnzbd.rule: Host(`${MEDIA_HOSTNAME}`) && PathPrefix(`/nzb`)
       traefik.http.routers.sabnzbd.entrypoints: websecure
       traefik.http.services.sabnzbd.loadbalancer.server.port: "8080"
 
@@ -101,7 +101,11 @@ services:
       - proxy
     labels:
       traefik.enable: "true"
-      traefik.http.routers.qbittorrent.rule: Host(`${MEDIA_QBITTORRENT_HOSTNAME}`)
+      traefik.http.routers.qbittorrent.rule: Host(`${MEDIA_HOSTNAME}`) && PathPrefix(`/qbt`)
+      traefik.http.routers.qbittorrent.middlewares: qbt-slash,qbt-strip
+      traefik.http.middlewares.qbt-slash.redirectregex.regex: ^(https?://[^/]+/qbt)$$
+      traefik.http.middlewares.qbt-slash.redirectregex.replacement: $${1}/
+      traefik.http.middlewares.qbt-strip.stripprefix.prefixes: /qbt
       traefik.http.routers.qbittorrent.entrypoints: websecure
       traefik.http.services.qbittorrent.loadbalancer.server.port: "8625"
 
@@ -122,7 +126,7 @@ services:
       - proxy
     labels:
       traefik.enable: "true"
-      traefik.http.routers.sonarr.rule: Host(`${MEDIA_SONARR_HOSTNAME}`)
+      traefik.http.routers.sonarr.rule: Host(`${MEDIA_HOSTNAME}`) && PathPrefix(`/sonarr`)
       traefik.http.routers.sonarr.entrypoints: websecure
       traefik.http.services.sonarr.loadbalancer.server.port: "8989"
 
@@ -143,7 +147,7 @@ services:
       - proxy
     labels:
       traefik.enable: "true"
-      traefik.http.routers.radarr.rule: Host(`${MEDIA_RADARR_HOSTNAME}`)
+      traefik.http.routers.radarr.rule: Host(`${MEDIA_HOSTNAME}`) && PathPrefix(`/radarr`)
       traefik.http.routers.radarr.entrypoints: websecure
       traefik.http.services.radarr.loadbalancer.server.port: "7878"
 
@@ -164,7 +168,7 @@ services:
       - proxy
     labels:
       traefik.enable: "true"
-      traefik.http.routers.lidarr.rule: Host(`${MEDIA_LIDARR_HOSTNAME}`)
+      traefik.http.routers.lidarr.rule: Host(`${MEDIA_HOSTNAME}`) && PathPrefix(`/lidarr`)
       traefik.http.routers.lidarr.entrypoints: websecure
       traefik.http.services.lidarr.loadbalancer.server.port: "8686"
 

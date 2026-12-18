@@ -14,7 +14,7 @@ Deployed by **Dockhand** as one Git stack per `stacks/<name>/compose.yaml`.
 - Every variable is defined in exactly ONE of those files. Dockhand's precedence is
   editor > `shared/.env` > stack `.env`, so a duplicate silently loses to the shared value.
 - Naming: a stack-specific variable starts with its stack's folder name in capitals
-  (`MEDIA_SONARR_HOSTNAME` → `stacks/media/.env`). Shared variables have NO stack
+  (`MEDIA_SEERR_HOSTNAME` → `stacks/media/.env`). Shared variables have NO stack
   prefix (`TIMEZONE`, `SMTP_HOST`) → `shared/.env`. The name tells you the file.
   Secret names in Bitwarden keep their existing names.
 - Never use `env_file:` in a service. Pass values one by one with `environment:`.
