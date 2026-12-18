@@ -19,7 +19,7 @@ services:
       DATABASE_URL: postgres://bookorbit:${BOOK_DB_PASSWORD:?BOOK_DB_PASSWORD missing (Bitwarden)}@postgres:5432/bookorbit
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET missing (Bitwarden)}
       SETUP_BOOTSTRAP_TOKEN: ${SETUP_BOOTSTRAP_TOKEN:?SETUP_BOOTSTRAP_TOKEN missing (Bitwarden)}
-      BOOK_REQUEST_ENCRYPTION_KEY: ${BOOK_REQUEST_ENCRYPTION_KEY:-}
+      BOOK_REQUEST_ENCRYPTION_KEY: ${BOOK_REQUEST_SECRET_KEY:-}
       # Public URL. Now built from the hostname instead of a separate variable.
       APP_URL: https://${BOOKORBIT_HOSTNAME}
       CLIENT_URL: https://${BOOKORBIT_HOSTNAME}
