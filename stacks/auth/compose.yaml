@@ -28,6 +28,24 @@ x-authentik-env: &authentik-env
   TZ: ${TIMEZONE}
 
 services:
+  socket-proxy: # Separate socket-proxy for outpost creation to add LDAP support
+    image: lscr.io/linuxserver/socket-proxy:latest
+    restart: unless-stopped
+    environment:
+      TZ: ${TIMEZONE}
+      CONTAINERS: 1
+      IMAGES: 1
+      INFO: 1
+      POST: 1
+      ALLOW_START: 1
+      ALLOW_RESTARTS: 1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    read_only: true
+    tmpfs:
+      - /run
+    networks:
+      - socket
   server:
     image: ghcr.io/goauthentik/server:${AUTH_IMAGE_TAG:-2026.8.2}
     command: server
