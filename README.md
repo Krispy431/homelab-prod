@@ -77,7 +77,8 @@ Missing required secrets make the deploy fail with a clear message, on purpose.
 | Stack name | `core`, `databases`, … (same as the folder) |
 | Repository | `Krispy431/homelab-prod`, branch `main` |
 | Compose file path | `stacks/<name>/compose.yaml` |
-| Additional env file | `shared/.env` (check whether Dockhand wants it relative to the repo root or to the compose file: `../../shared/.env`). The stack's own `.env` needs no setting; it's loaded automatically. |
+| Context directory | `.` (the repo root), so the next field resolves from the root |
+| Additional env file | `shared/.env`. The stack's own `.env` needs no setting; it's loaded automatically. |
 | Secret provider | Bitwarden, project `prod` |
 
 ## ⚠️ Dockhand: bind-mount paths
