@@ -1,0 +1,36 @@
+# emby: moved over UNCHANGED for the migration. Replaced by Jellyfin later
+# (plan Phase 3b), so don't invest in tuning this one.
+name: emby
+
+services:
+  server:
+    image: emby/embyserver
+    restart: unless-stopped
+    group_add:
+      - ${DOCKER_GROUP_ID}
+    environment:
+      UID: ${PUGID_MEDIA}
+      GID: ${PUGID_MEDIA}
+      GIDLIST: ${DOCKER_GROUP_ID}
+    volumes:
+      - ${APPDATA}/emby:/config
+      - ${LIBRARY_DIR}:/library
+      - ${DOWNLOADS_DIR}:/downloads
+    # 8096 stays published: TV and phone apps on the LAN often connect to
+    # IP:8096 directly instead of going through the domain.
+    # 8920 (Emby's own HTTPS) is dropped. Traefik does HTTPS now.
+    ports:
+      - 8096:8096
+    devices:
+      - /dev/dri:/dev/dri
+    networks:
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.emby.rule: Host(`${EMBY_HOSTNAME}`)
+      traefik.http.routers.emby.entrypoints: websecure
+      traefik.http.services.emby.loadbalancer.server.port: "8096"
+
+networks:
+  proxy:
+    external: true

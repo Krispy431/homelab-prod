@@ -1,0 +1,45 @@
+# planka: kanban boards. Uses the shared Postgres.
+#
+# The old stack also loaded the whole .env with env_file. That's gone. If
+# Planka relied on variables from there (e.g. DEFAULT_ADMIN_*, SMTP_*, OIDC_*),
+# add them here one by one. The full list of Planka's options is in its docs
+# and was in the long comment block of the old compose file.
+name: planka
+
+services:
+  planka:
+    image: ghcr.io/plankanban/planka:latest
+    restart: unless-stopped
+    environment:
+      BASE_URL: https://${PLANKA_HOSTNAME}
+      DATABASE_URL: postgresql://planka:${PLANKA_DB_PASSWORD:?PLANKA_DB_PASSWORD missing (Bitwarden)}@postgres/planka
+      SECRET_KEY: ${PLANKA_SECRET_KEY:?PLANKA_SECRET_KEY missing (Bitwarden)}
+      # Planka is behind a reverse proxy, so this lets it see real client IPs.
+      # Was commented out before. Enable once things work, if you want it.
+      # TRUST_PROXY: "true"
+    # Kept from the old stack (LAN only). No longer needed once Traefik works.
+    ports:
+      - 1337:1337
+    volumes:
+      - planka:/app/data
+    networks:
+      - proxy
+      - database
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.planka.rule: Host(`${PLANKA_HOSTNAME}`)
+      traefik.http.routers.planka.entrypoints: websecure
+      traefik.http.services.planka.loadbalancer.server.port: "1337"
+
+volumes:
+  # Created by the OLD stack. "external" stops Compose from complaining that
+  # another project owns it, and from ever deleting it.
+  planka:
+    external: true
+    name: planka
+
+networks:
+  proxy:
+    external: true
+  database:
+    external: true

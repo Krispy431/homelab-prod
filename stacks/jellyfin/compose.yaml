@@ -1,0 +1,42 @@
+name: jellyfin
+
+services:
+  server:
+    image: ghcr.io/jellyfin/jellyfin:latest
+    user: ${PUGID_MEDIA}:${PUGID_MEDIA}
+    networks:
+      - proxy
+    ports:
+      - 8096:8096/tcp
+      - 7359:7359/udp
+    volumes:
+      - ${APPDATA}/jellyfin/config:/config
+      - /opt/jellyfin-cache:/cache
+      - type: bind
+        source: ${LIBRARY_DIR}
+        target: /media
+        read_only: true
+      # Optional - extra fonts to be used during transcoding with subtitle burn-in
+      #- type: bind
+      #  source: /path/to/fonts
+      #  target: /usr/local/share/fonts/custom
+      #  read_only: true
+    restart: 'unless-stopped'
+    # Optional - alternative address used for autodiscovery
+    environment:
+      JELLYFIN_PublishedServerUrl: https://${JELLYFIN_HOSTNAME}
+      TZ: ${TIMEZONE}
+    # Optional - may be necessary for docker healthcheck to pass if running in host network mode
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    #devices:
+    #  - /dev/dri:/dev/dri # Expose the host's Direct Rendering Infrastructure for GPU/display controller usage
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.jellyfin.rule: Host(`${JELLYFIN_HOSTNAME}`)
+      traefik.http.routers.jellyfin.entrypoints: websecure
+      traefik.http.services.jellyfin.loadbalancer.server.port: "8096"
+
+networks:
+  proxy:
+    external: true

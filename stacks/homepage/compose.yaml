@@ -1,0 +1,40 @@
+# homepage: dashboard at the root domain.
+#
+# BEFORE DEPLOYING: Homepage now reaches Docker through the socket proxy
+# instead of the raw socket. Edit ${APPDATA}/homepage/config/docker.yaml:
+#     my-docker:
+#       host: socket-proxy
+#       port: 2375
+# (and remove any `socket: /var/run/docker.sock` line).
+name: homepage
+
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    # New: the old stack had NO restart policy, so Homepage didn't come back
+    # after a reboot.
+    restart: unless-stopped
+    environment:
+      HOMEPAGE_ALLOWED_HOSTS: ${HOMEPAGE_HOSTNAME}
+      TZ: ${TIMEZONE}
+    # Kept from the old stack (LAN only). No longer needed once Traefik works.
+    ports:
+      - 3654:3000
+    volumes:
+      - ${APPDATA}/homepage/config:/app/config
+      # Read-only: probably for the disk-usage widget. Drop if unused.
+      - ${DOWNLOADS_DIR}:/downloads:ro
+    networks:
+      - proxy
+      - socket
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.homepage.rule: Host(`${HOMEPAGE_HOSTNAME}`)
+      traefik.http.routers.homepage.entrypoints: websecure
+      traefik.http.services.homepage.loadbalancer.server.port: "3000"
+
+networks:
+  proxy:
+    external: true
+  socket:
+    external: true

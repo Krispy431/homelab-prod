@@ -1,0 +1,80 @@
+# databases: one shared Postgres for every app, plus pgAdmin.
+# Each app has its own database and user inside this one server.
+#
+# The Postgres settings below are deliberately IDENTICAL to the old stack
+# (same image, same volume, same PGDATA path, same container name), so the
+# existing data is picked up as-is. Don't "tidy" them during the migration.
+name: databases
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    # Every app connects to the hostname "postgres". Keep this name.
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DATABASES_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD missing (Bitwarden)}
+      POSTGRES_DB: ${DATABASES_POSTGRES_DB}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - psql_data:/var/lib/postgresql/data
+      - ${DATABASES_BACKUP_DIR}:/backups
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - database
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${DATABASES_PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGA_DEFAULT_PASS:?PGA_DEFAULT_PASS missing (Bitwarden)}
+      PGADMIN_DISABLE_POSTFIX: ${DATABASES_PGADMIN_USE_EXTERNAL_MAIL:-}
+      PGADMIN_LISTEN_ADDRESS: ${DATABASES_PGADMIN_LISTEN_ADDRESS:-[::]}
+      # pgAdmin keeps its own settings (saved servers, users) in Postgres.
+      # Built here instead of in an env file because it contains the password.
+      PGADMIN_CONFIG_DATABASE_URI: '"postgresql://${DATABASES_POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${DATABASES_PGADMIN_DB_NAME:?DATABASES_PGADMIN_DB_NAME not set in stacks/databases/.env}"'
+      PGADMIN_CONFIG_MAIL_SERVER: '"${SMTP_HOST}"'
+      PGADMIN_CONFIG_MAIL_PORT: ${SMTP_PORT}
+      PGADMIN_CONFIG_MAIL_USE_SSL: ${DATABASES_PGADMIN_MAIL_SSL:-False}
+      PGADMIN_CONFIG_MAIL_USE_TLS: ${DATABASES_PGADMIN_MAIL_TLS:-False}
+      PGADMIN_CONFIG_MAIL_USERNAME: '"${SMTP_USERNAME:?SMTP_USERNAME missing (Bitwarden or shared/.env)}"'
+      PGADMIN_CONFIG_MAIL_PASSWORD: '"${SMTP_PASSWORD:?SMTP_PASSWORD missing (Bitwarden)}"'
+      PGADMIN_CONFIG_MAIL_DEBUG: ${DATABASES_PGADMIN_MAIL_DEBUG:-False}
+      PGADMIN_CONFIG_SECURITY_EMAIL_SENDER: '"${SMTP_FROM}"'
+    # Kept from the old stack (LAN only). No longer needed once Traefik works.
+    ports:
+      - 5050:80
+    volumes:
+      - ${APPDATA}/pgadmin:/var/lib/pgadmin
+    networks:
+      - proxy
+      - database
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.pgadmin.rule: Host(`${DATABASES_PGADMIN_HOSTNAME}`)
+      traefik.http.routers.pgadmin.entrypoints: websecure
+      traefik.http.services.pgadmin.loadbalancer.server.port: "80"
+
+volumes:
+  # Created long ago, outside this stack. "external" means Compose uses it but
+  # never creates or deletes it.
+  psql_data:
+    external: true
+    name: psql_data
+
+networks:
+  proxy:
+    external: true
+  database:
+    external: true

@@ -1,0 +1,30 @@
+# Route to the Proxmox web GUI. It runs on the host, not in Docker, so it
+# can't have labels. This file is the equivalent of labels for it.
+#
+# TODO before cutover:
+#   1. Set the Host(...) to the name nginx-ui uses for Proxmox today.
+#   2. Set the url to the Proxmox host's LAN IP (port 8006 stays).
+# Until then this router just answers 502, which is harmless.
+
+http:
+  routers:
+    proxmox:
+      rule: "Host(`pve.krispy.fi`)"
+      entryPoints:
+        - websecure
+      service: proxmox
+
+  services:
+    proxmox:
+      loadBalancer:
+        serversTransport: proxmox-selfsigned
+        servers:
+          - url: "https://192.168.1.150:8006"
+
+  serversTransports:
+    # Proxmox uses a self-signed certificate on :8006. Traefik checks upstream
+    # certificates by default, so it has to be told to accept this one.
+    # Better long-term: give Proxmox a real cert with its built-in ACME client
+    # and remove this.
+    proxmox-selfsigned:
+      insecureSkipVerify: true
