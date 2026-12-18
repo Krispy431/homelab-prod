@@ -5,7 +5,7 @@ Deployed by **Dockhand** as one Git stack per `stacks/<name>/compose.yaml`.
 
 ## Rules
 - **This repo is public.** No secrets in any file, ever. Secrets come from
-  Bitwarden Secrets Manager (project "prod") through Dockhand at deploy time.
+  Bitwarden Secrets Manager (project "Homelab") through Dockhand at deploy time.
 - Non-secret config lives in two kinds of env files, both committed:
   - `stacks/<name>/.env`: values only that stack uses. Loaded automatically (it sits
     next to the compose file).

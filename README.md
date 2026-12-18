@@ -54,7 +54,7 @@ Passing `--env-file` turns off the automatic `.env` loading, so both files have 
 
 # Secrets
 
-Secrets come from **Bitwarden Secrets Manager**, project `prod`. Dockhand injects them at deploy time.
+Secrets come from **Bitwarden Secrets Manager**, project `Homelab`. Dockhand injects them at deploy time.
 Names the stacks expect:
 
 | Secret | Used by |
@@ -79,7 +79,7 @@ Missing required secrets make the deploy fail with a clear message, on purpose.
 | Compose file path | `stacks/<name>/compose.yaml` |
 | Context directory | `.` (the repo root), so the next field resolves from the root |
 | Additional env file | `shared/.env`. The stack's own `.env` needs no setting; it's loaded automatically. |
-| Secret provider | Bitwarden, project `prod` |
+| Secret provider | Bitwarden, project `Homelab` |
 
 ## ⚠️ Dockhand: bind-mount paths
 
