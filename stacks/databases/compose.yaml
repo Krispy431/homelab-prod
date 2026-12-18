@@ -10,7 +10,6 @@ services:
   postgres:
     image: pgvector/pgvector:pg18
     # Every app connects to the hostname "postgres". Keep this name.
-    container_name: postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${DATABASES_POSTGRES_USER}
@@ -33,7 +32,6 @@ services:
 
   pgadmin:
     image: dpage/pgadmin4:latest
-    container_name: pgadmin4
     restart: unless-stopped
     depends_on:
       postgres:

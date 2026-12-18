@@ -3,9 +3,8 @@
 name: emby
 
 services:
-  emby:
+  server:
     image: emby/embyserver
-    container_name: embyserver
     restart: unless-stopped
     group_add:
       - ${DOCKER_GROUP_ID}

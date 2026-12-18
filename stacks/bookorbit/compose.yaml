@@ -8,7 +8,6 @@ name: bookorbit
 services:
   bookorbit:
     image: ${BOOKORBIT_IMAGE:?BOOKORBIT_IMAGE not set in stacks/bookorbit/.env}
-    container_name: bookorbit-app
     restart: unless-stopped
     init: true
     group_add:

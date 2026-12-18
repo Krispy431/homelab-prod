@@ -11,7 +11,6 @@ name: homepage
 services:
   homepage:
     image: ghcr.io/gethomepage/homepage:latest
-    container_name: homepage
     # New: the old stack had NO restart policy, so Homepage didn't come back
     # after a reboot.
     restart: unless-stopped

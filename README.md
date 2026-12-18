@@ -101,7 +101,7 @@ Check this before deploying `core`. If Traefik starts with no config, or the dyn
 ## Phase 1: Traefik dry run (old stack keeps running)
 1. `scripts/create-networks.sh` on the server.
 2. Deploy `core`. Traefik listens on **8080/8443** (see `stacks/core/.env`).
-3. Watch `docker logs -f traefik` until the wildcard certificate is issued.
+3. Watch `docker logs -f core-traefik-1` until the wildcard certificate is issued.
 4. From a LAN machine:
    `curl --resolve whoami.krispy.fi:8443:<VM-IP> https://whoami.krispy.fi:8443`
    should return whoami's output **with a valid certificate** (no `-k` needed).

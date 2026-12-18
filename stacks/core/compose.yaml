@@ -9,7 +9,6 @@ services:
   # and it refuses anything that would change state (POST=0).
   socket-proxy:
     image: lscr.io/linuxserver/socket-proxy:latest
-    container_name: socket-proxy
     restart: unless-stopped
     environment:
       TZ: ${TIMEZONE}
@@ -30,7 +29,6 @@ services:
 
   traefik:
     image: traefik:v3
-    container_name: traefik
     restart: unless-stopped
     depends_on:
       - socket-proxy
@@ -71,7 +69,6 @@ services:
   # work in the Phase 1 dry run. Remove it once everything is migrated.
   whoami:
     image: traefik/whoami:latest
-    container_name: whoami
     restart: unless-stopped
     networks:
       - proxy

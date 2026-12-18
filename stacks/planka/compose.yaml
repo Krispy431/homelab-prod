@@ -9,8 +9,6 @@ name: planka
 services:
   planka:
     image: ghcr.io/plankanban/planka:latest
-    # New: the old stack had no container_name, so it was "homeserver-planka-1".
-    container_name: planka
     restart: unless-stopped
     environment:
       BASE_URL: https://${PLANKA_HOSTNAME}
