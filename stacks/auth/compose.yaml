@@ -45,6 +45,7 @@ services:
     networks:
       - proxy
       - database
+      - socket
     labels:
       traefik.enable: "true"
       traefik.http.services.authentik.loadbalancer.server.port: "9000"
@@ -84,9 +85,12 @@ services:
       # The worker sends email and fetches things from the internet.
       # The database network is internal (no internet), so it needs this too.
       - proxy
+      - socket
 
 networks:
   proxy:
     external: true
   database:
+    external: true
+  socket:
     external: true
