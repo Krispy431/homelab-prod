@@ -66,6 +66,7 @@ services:
     networks:
       - proxy
       - database
+      - default
     labels:
       traefik.enable: "true"
       traefik.http.routers.bookorbit.rule: Host(`${BOOKORBIT_HOSTNAME}`)
