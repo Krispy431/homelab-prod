@@ -67,6 +67,7 @@ Names the stacks expect:
 | `AUTHENTIK_SECRET_KEY`, `PG_PASS` | auth |
 | `JWT_SECRET`, `SETUP_BOOTSTRAP_TOKEN`, `DATABASE_URL`, `BOOK_REQUEST_ENCRYPTION_KEY` | bookorbit |
 | `PLANKA_DB_PASSWORD`, `PLANKA_SECRET_KEY` | planka |
+| `READ_ALOUD_WORKER_TOKEN` | bookorbit | shared token for the app and the read-aloud worker
 
 Missing required secrets make the deploy fail with a clear message, on purpose.
 
