@@ -76,7 +76,7 @@ services:
     restart: unless-stopped
     user: "${BOOKORBIT_PUID}:${BOOKORBIT_PGID}"
     depends_on:
-      bookorbit:
+      webserver:
         condition: service_healthy
     environment:
       READ_ALOUD_WORKER_TOKEN: ${READ_ALOUD_WORKER_TOKEN:?READ_ALOUD_WORKER_TOKEN missing (Bitwarden)}
