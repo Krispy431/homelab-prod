@@ -23,7 +23,9 @@ stacks/
                          qbittorrent, sabnzbd, seerr
   jellyfin/              jellyfin (media server)
   emby/                  emby (fallback only, not deployed)
-  bookorbit/  planka/  homepage/  cdn/
+  bookorbit/             webserver (the app), read-aloud-worker
+  cdn/                   plain nginx serving static files
+  planka/  homepage/     not deployed yet (last priority)
 ```
 
 - **Config** (this repo) is separate from **state** (`${APPDATA}`, Docker volumes). State never goes in Git.
@@ -65,9 +67,9 @@ Names the stacks expect:
 | `SMTP_USERNAME` (**new**: was `PGA_MAIL_USERNAME`) | pgadmin, authentik |
 | `SMTP_PASSWORD` | pgadmin, authentik |
 | `AUTHENTIK_SECRET_KEY`, `PG_PASS` | auth |
-| `JWT_SECRET`, `SETUP_BOOTSTRAP_TOKEN`, `DATABASE_URL`, `BOOK_REQUEST_ENCRYPTION_KEY` | bookorbit |
+| `BOOK_DB_PASSWORD`, `JWT_SECRET`, `SETUP_BOOTSTRAP_TOKEN`, `BOOK_REQUEST_SECRET_KEY` (optional) | bookorbit (webserver) |
+| `READ_ALOUD_WORKER_TOKEN` | bookorbit (webserver + read-aloud-worker): shared token between the two |
 | `PLANKA_DB_PASSWORD`, `PLANKA_SECRET_KEY` | planka |
-| `READ_ALOUD_WORKER_TOKEN` | bookorbit | shared token for the app and the read-aloud worker
 
 Missing required secrets make the deploy fail with a clear message, on purpose.
 
@@ -113,7 +115,7 @@ Check this before deploying `core`. If Traefik starts with no config, or the dyn
 1. **Backup gate done?**
 2. In Dockhand, **turn off scheduled sync** on the old `homeserver` stack, then stop it. Never `down -v`.
 3. Deploy in order, checking each one before the next:
-   `databases` → `auth` → `bookorbit`, `planka`, `homepage`, `cdn`, `jellyfin` → `media`
+   `databases` → `auth` → `bookorbit`, `cdn`, `jellyfin` → `media` (`planka` and `homepage` come later)
 4. In `stacks/core/.env` set `CORE_HTTP_PORT=80` and `CORE_HTTPS_PORT=443`, then redeploy `core`.
 5. Test every hostname, from the LAN and from outside (mobile data).
 
