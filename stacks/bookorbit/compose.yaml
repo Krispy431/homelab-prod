@@ -32,6 +32,7 @@ services:
       LIBRARY_BROWSE_ROOT: ${BOOKORBIT_LIBRARY_BROWSE_ROOT:-}
       READ_ALOUD_WORKER_URL: http://read-aloud-worker:8787
       READ_ALOUD_WORKER_TOKEN: ${READ_ALOUD_WORKER_TOKEN:?READ_ALOUD_WORKER_TOKEN missing (Bitwarden)}
+      AI_ENCRYPTION_KEY: ${AI_ENCRYPTION_KEY:?AI_ENCRYPTION_KEY missing (Bitwarden)}
     # Kept from the old stack (LAN only). No longer needed once Traefik works.
     ports:
       - ${BOOKORBIT_HOST_PORT:?BOOKORBIT_HOST_PORT not set in stacks/bookorbit/.env}:3000
